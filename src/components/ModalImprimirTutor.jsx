@@ -49,8 +49,12 @@ export default function ModalImprimirTutor({ data, cerrar }) {
   };
 
   return (
-    <div className="modal-overlay">
-      <div className="modal" style={{ width: '420px' }}>
+    <div className="modal-overlay" onClick={cerrar}>
+      <div
+        className="modal"
+        style={{ width: '420px' }}
+        onClick={(e) => e.stopPropagation()}
+      >
         <h3>Imprimir Invitación de Tutor</h3>
 
         <p style={{ marginBottom: 15 }}>

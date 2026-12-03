@@ -1,40 +1,44 @@
-import { useEffect, useState } from "react";
-import { historialRecepciones } from "../api/estudiantes";
+import { useEffect, useState } from 'react';
+import { historialRecepciones } from '../api/estudiantes';
 
-export default function ModalHistorial({ abierto, cerrar, estudiante }){
+export default function ModalHistorial({ abierto, cerrar, estudiante }) {
   const formatearFecha = (f) => {
-  if (!f) return "";
+    if (!f) return '';
 
-  if (typeof f === "string") {
-    return f.slice(0, 10);
-  }
+    if (typeof f === 'string') {
+      return f.slice(0, 10);
+    }
 
-  const fecha = new Date(f);
-  if (isNaN(fecha)) return "";
+    const fecha = new Date(f);
+    if (isNaN(fecha)) return '';
 
-  return fecha.toISOString().slice(0, 10);
-};
-  const [data,setData] = useState([]);
+    return fecha.toISOString().slice(0, 10);
+  };
+  const [data, setData] = useState([]);
 
-  useEffect(()=>{
-    if(!abierto || !estudiante) return;
+  useEffect(() => {
+    if (!abierto || !estudiante) return;
 
-    (async()=>{
+    (async () => {
       const resp = await historialRecepciones(estudiante.id);
       setData(resp || []);
     })();
+  }, [abierto, estudiante]);
 
-  },[abierto, estudiante]);
+  if (!abierto) return null;
 
-  if(!abierto) return null;
-
-  return(
-    <div className="modal-overlay">
-      <div className="modal" style={{width:"600px"}}>
-
+  return (
+    <div className="modal-overlay" onClick={cerrar}>
+      <div
+        className="modal"
+        style={{ width: '600px' }}
+        onClick={(e) => e.stopPropagation()}
+      >
         <h3>Historial de Recepciones</h3>
 
-        <p><strong>{estudiante.nombre_completo}</strong></p>
+        <p>
+          <strong>{estudiante.nombre_completo}</strong>
+        </p>
 
         <table className="tablaDocentes">
           <thead>
@@ -46,7 +50,7 @@ export default function ModalHistorial({ abierto, cerrar, estudiante }){
           </thead>
 
           <tbody>
-            {data.map(r=>(
+            {data.map((r) => (
               <tr key={r.id}>
                 <td>{formatearFecha(r.fecha_recepcion)}</td>
                 <td>{r.tema}</td>
@@ -56,10 +60,13 @@ export default function ModalHistorial({ abierto, cerrar, estudiante }){
           </tbody>
         </table>
 
-        <button style={{width:"100%"}} className="btn-eliminar" onClick={cerrar}>
+        <button
+          style={{ width: '100%' }}
+          className="btn-eliminar"
+          onClick={cerrar}
+        >
           Cerrar
         </button>
-
       </div>
     </div>
   );

@@ -104,6 +104,7 @@ export default function SegundaInstancia() {
       <table className="tablaDocentes">
         <thead>
           <tr>
+            <th>#</th>
             <th>Nombre</th>
             <th>Tema</th>
             {esDiplomado && <th>Entrada</th>}
@@ -123,7 +124,7 @@ export default function SegundaInstancia() {
               </td>
             </tr>
           ) : (
-            lista.map((d) => {
+            lista.map((d, i) => {
               // ✅ calcular defensa anterior correctamente
               const defensaAnterior =
                 d.instancia > 1
@@ -132,6 +133,7 @@ export default function SegundaInstancia() {
 
               return (
                 <tr key={d.recepcion_id}>
+                  <td>{i + 1}</td>
                   <td>{d.estudiante}</td>
                   <td>{d.tema}</td>
 
@@ -166,8 +168,14 @@ export default function SegundaInstancia() {
       </table>
 
       {modal && (
-        <div className="modal-overlay">
-          <div className="modal">
+        <div
+          className="modal-overlay"
+          onClick={() => {
+            setModal(false);
+            cargar(buscar, true);
+          }}
+        >
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
             <h3>Segunda Instancia</h3>
 
             <p>

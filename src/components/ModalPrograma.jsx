@@ -78,8 +78,8 @@ export default function ModalPrograma({
   };
 
   return (
-    <div className="modal-overlay">
-      <div className="modal">
+    <div className="modal-overlay" onClick={cerrar}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
         <h3>{programaEditar ? 'Editar Programa' : 'Nuevo Programa'}</h3>
 
         <form onSubmit={handleSubmit}>

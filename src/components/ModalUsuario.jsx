@@ -67,8 +67,8 @@ export default function ModalUsuario({
   if (!abierto) return null;
 
   return (
-    <div className="modalOverlay">
-      <div className="modal">
+    <div className="modalOverlay" onClick={cerrar}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
         <h3>{esEdicion ? 'Editar Usuario' : 'Nuevo Usuario'}</h3>
         <div className="campo-form">
           <label>Nombre</label>

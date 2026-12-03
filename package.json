@@ -1,6 +1,6 @@
 {
   "name": "posgrado-contaduria-usfx",
-  "version": "1.4.7",
+  "version": "1.5.8",
   "description": "Sistema de gestión de maestrías y diplomados de posgrado, facultad de contaduría",
   "author": {
     "name": "Dereck Fernando Baldiviezo Cruz",
@@ -9,7 +9,7 @@
   "homepage": "./",
   "main": "electron/main.cjs",
   "build": {
-    "appId": "com.usfx.maestrias",
+    "appId": "com.usfx.maestrias ",
     "extraMetadata": {
       "main": "electron/main.cjs"
     },

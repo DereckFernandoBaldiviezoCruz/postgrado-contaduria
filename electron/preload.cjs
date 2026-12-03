@@ -208,4 +208,10 @@ contextBridge.exposeInMainWorld('api', {
   editarPago: (data) => ipcRenderer.invoke('pagos:editar', data),
 
   eliminarPago: (id) => ipcRenderer.invoke('pagos:eliminar', id),
+
+  importarRecepcionesExcel: (filePath) =>
+    ipcRenderer.invoke('recepciones:importarExcel', filePath),
+
+  exportarRecepcionesExcel: (programaId) =>
+    ipcRenderer.invoke('recepciones:exportarExcel', programaId),
 });

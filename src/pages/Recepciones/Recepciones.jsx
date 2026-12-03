@@ -3,6 +3,12 @@ import ModalRecepcion from '../../components/ModalRecepcion';
 import { listarRecepciones } from '../../api/recepciones';
 import ModalHistorialRecepciones from '../../components/ModalHistorialRecepciones';
 import ModalImprimirTutor from '../../components/ModalImprimirTutor';
+import {
+  importarRecepcionesExcel,
+  exportarRecepcionesExcel,
+} from '../../api/recepciones';
+import { listarProgramas } from '../../api/programas';
+import Swal from 'sweetalert2';
 
 export default function Recepciones() {
   const [busqueda, setBusqueda] = useState('');
@@ -14,6 +20,16 @@ export default function Recepciones() {
   const [modalHistorial, setModalHistorial] = useState(false);
   const [estudianteHistorial, setEstudianteHistorial] = useState(null);
   const [ultimoCount, setUltimoCount] = useState(0);
+  const [modalImportar, setModalImportar] = useState(false);
+  const [archivo, setArchivo] = useState(null);
+  const [importando, setImportando] = useState(false);
+  const [modalExportar, setModalExportar] = useState(false);
+
+  const [programas, setProgramas] = useState([]);
+
+  const [programaExportar, setProgramaExportar] = useState('');
+  const usuario = JSON.parse(localStorage.getItem('usuario'));
+  const rol = usuario?.rol;
 
   const cargar = async (forzar = false) => {
     try {
@@ -44,6 +60,20 @@ export default function Recepciones() {
     return () => clearInterval(interval);
   }, [busqueda, modalOpen, modalHistorial, modalImprimir]);
 
+  useEffect(() => {
+    async function cargarProgramas() {
+      try {
+        const datos = await listarProgramas();
+
+        setProgramas(datos);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    cargarProgramas();
+  }, []);
+
   const abrirModal = (row) => {
     // 🔥 Si terminó o fue rechazado → nueva recepción limpia
     if (row.estado === 'Finalizado' || row.estado === 'Rechazado') {
@@ -66,6 +96,135 @@ export default function Recepciones() {
   const abrirModalImprimir = (row) => {
     setRecepcionSeleccionada(row);
     setModalImprimir(true);
+  };
+
+  const importarExcel = async () => {
+    try {
+      if (!archivo) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Archivo requerido',
+          text: 'Seleccione un archivo Excel.',
+        });
+        return;
+      }
+
+      const confirmacion = await Swal.fire({
+        icon: 'question',
+        title: '¿Importar recepciones históricas?',
+        text: 'Se registrarán estudiantes, recepciones, tribunales, defensas y calificaciones.',
+        showCancelButton: true,
+        confirmButtonText: 'Importar',
+        cancelButtonText: 'Cancelar',
+      });
+
+      if (!confirmacion.isConfirmed) return;
+
+      setImportando(true);
+
+      Swal.fire({
+        title: 'Importando...',
+        text: 'Esto puede tardar unos segundos',
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading();
+        },
+      });
+
+      const resultado = await importarRecepcionesExcel(archivo.path);
+
+      Swal.close();
+
+      setImportando(false);
+
+      let html = `
+      <div style="text-align:left">
+        <b>Recepciones importadas:</b> ${resultado.importados}<br>
+        <b>Recepciones duplicadas:</b> ${resultado.duplicados}<br>
+        <b>Errores:</b> ${resultado.errores}
+      </div>
+    `;
+
+      if (resultado.detallesErrores?.length) {
+        html += `
+        <hr>
+        <div style="max-height:200px;overflow:auto;text-align:left">
+          <b>Detalle de errores:</b><br><br>
+          ${resultado.detallesErrores.join('<br>')}
+        </div>
+      `;
+      }
+      if (resultado.detallesDuplicados?.length) {
+        html += `
+    <hr>
+    <b>Recepciones duplicadas:</b><br>
+    ${resultado.detallesDuplicados.join('<br>')}
+  `;
+      }
+
+      await Swal.fire({
+        icon: resultado.errores > 0 ? 'warning' : 'success',
+        title: 'Importación finalizada',
+        html,
+        width: 700,
+      });
+
+      setModalImportar(false);
+      setArchivo(null);
+
+      cargar(true);
+    } catch (error) {
+      setImportando(false);
+
+      Swal.close();
+
+      console.error(error);
+
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: error.message,
+      });
+    }
+  };
+
+  const exportarExcel = async () => {
+    try {
+      setModalExportar(false);
+
+      Swal.fire({
+        title: 'Exportando...',
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading(),
+      });
+
+      const resultado = await exportarRecepcionesExcel(
+        programaExportar || null,
+      );
+
+      Swal.close();
+
+      if (resultado.cancelado) return;
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Excel generado',
+        text: 'El archivo se exportó correctamente.',
+      });
+    } catch (err) {
+      Swal.close();
+
+      const mensaje = err.message.replace(
+        /^Error invoking remote method '.*?': Error:\s*/,
+        '',
+      );
+
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: mensaje,
+      });
+    }
   };
 
   const estadoClass = (estado) => {
@@ -110,7 +269,27 @@ export default function Recepciones() {
         </svg>
         Recepciones
       </h2>
+      <div className="acciones">
+        {rol === 'Administrador' && (
+          <>
+            <button
+              style={{ justifyContent: 'center' }}
+              className="btn-agregar"
+              onClick={() => setModalImportar(true)}
+            >
+              Importar Históricos
+            </button>
 
+            <button
+              style={{ justifyContent: 'center' }}
+              className="btn-editar"
+              onClick={() => setModalExportar(true)}
+            >
+              Exportar Excel
+            </button>
+          </>
+        )}
+      </div>
       <div className="filtros">
         <input
           placeholder="🔎 Buscar estudiante, tema o tutor..."
@@ -253,6 +432,115 @@ export default function Recepciones() {
             cargar(true); // 🔥 importante
           }}
         />
+      )}
+      {modalImportar && (
+        <div className="modal-overlay">
+          <div
+            className="modal"
+            style={{
+              width: '500px',
+              maxWidth: '95%',
+            }}
+          >
+            <h3>Importar Recepciones Históricas</h3>
+
+            <p style={{ marginBottom: 15 }}>
+              Seleccione el archivo Excel con las recepciones históricas.
+            </p>
+
+            <input
+              type="file"
+              accept=".xlsx,.xls"
+              onChange={(e) => setArchivo(e.target.files?.[0] || null)}
+            />
+
+            {archivo && (
+              <p style={{ marginTop: 10 }}>
+                📄 <b>{archivo.name}</b>
+              </p>
+            )}
+
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                gap: 10,
+                marginTop: 20,
+              }}
+            >
+              <button
+                className="btn-eliminar"
+                onClick={() => {
+                  setModalImportar(false);
+                  setArchivo(null);
+                }}
+                disabled={importando}
+              >
+                Cancelar
+              </button>
+
+              <button
+                className="btn-agregar"
+                onClick={importarExcel}
+                disabled={!archivo || importando}
+              >
+                {importando ? 'Importando...' : 'Importar'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {modalExportar && (
+        <div className="modal-overlay">
+          <div
+            className="modal"
+            style={{
+              width: 450,
+            }}
+          >
+            <h3>Exportar Recepciones</h3>
+
+            <p>
+              Puede exportar todas las recepciones o únicamente las de un
+              programa.
+            </p>
+
+            <label>Programa</label>
+
+            <select
+              value={programaExportar}
+              onChange={(e) => setProgramaExportar(e.target.value)}
+            >
+              <option value="">Todos los programas</option>
+
+              {programas.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.nombre}
+                </option>
+              ))}
+            </select>
+
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                gap: 10,
+                marginTop: 20,
+              }}
+            >
+              <button
+                className="btn-eliminar"
+                onClick={() => setModalExportar(false)}
+              >
+                Cancelar
+              </button>
+
+              <button className="btn-agregar" onClick={exportarExcel}>
+                Exportar
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -112,10 +112,13 @@ async function guardarCalificacion(data, usuario_id) {
     let suma = 0;
 
     if (tipo === 'Diplomados') {
-      suma = parseInt(nota_entrada) + parseInt(nota_defensa);
+      const entrada = parseFloat(nota_entrada) || 0;
+      const defensa = parseFloat(nota_defensa) || 0;
+
+      suma = Number((entrada + defensa).toFixed(2));
     } else {
       // MAESTRIA → solo una nota
-      suma = parseInt(nota_defensa);
+      suma = Number((parseFloat(nota_defensa) || 0).toFixed(2));
     }
 
     const estado = suma >= 66 ? 'Aprobado' : 'Reprobado';

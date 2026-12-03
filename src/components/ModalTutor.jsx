@@ -69,8 +69,8 @@ export default function ModalTutor({ abierto, cerrar, guardar }) {
   if (!abierto) return null;
 
   return (
-    <div className="modal-overlay">
-      <div className="modal">
+    <div className="modal-overlay" onClick={cerrar}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
         <h3>Asignar Tutor</h3>
 
         <form onSubmit={submit}>

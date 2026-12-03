@@ -198,7 +198,7 @@ export default function ModalRecepcion({
   if (!abierto || !estudiante) return null;
 
   return (
-    <div className="modal-overlay">
+    <div className="modal-overlay" onClick={cerrar}>
       <div
         className="modal"
         style={{
@@ -206,6 +206,7 @@ export default function ModalRecepcion({
           overflowY: 'auto',
           width: '600px',
         }}
+        onClick={(e) => e.stopPropagation()}
       >
         <h3>{esEdicion ? 'Editar Recepción' : 'Recepcionar Trabajo'}</h3>
 

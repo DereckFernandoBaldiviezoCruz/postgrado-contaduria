@@ -16,10 +16,11 @@ export default function ModalDetalleSeguimiento({ data, cerrar }) {
     return new Date(fecha).toISOString().split('T')[0];
   };
   return (
-    <div className="modal-overlay">
+    <div className="modal-overlay" onClick={cerrar}>
       <div
         className="modal"
         style={{ width: '650px', maxHeight: '90vh', overflowY: 'auto' }}
+        onClick={(e) => e.stopPropagation()}
       >
         <h3>Información de Seguimiento</h3>
 

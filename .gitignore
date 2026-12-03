@@ -26,5 +26,5 @@ dist-ssr
 .env.local
 .env.*
 
-backend/db
+backend/db/db.js
 test-db.js

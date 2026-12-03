@@ -35,3 +35,9 @@ export const historialRecepciones = async (id) => {
 export const imprimirTutorAPI = async (data) => {
   return await window.api.imprimirTutor(data);
 };
+
+export const importarRecepcionesExcel = (filePath) =>
+  window.api.importarRecepcionesExcel(filePath);
+
+export const exportarRecepcionesExcel = (programaId = null) =>
+  window.api.exportarRecepcionesExcel(programaId);

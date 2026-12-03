@@ -15,7 +15,7 @@ export default function Defensas() {
 
   const cargar = async (forzar = false) => {
     try {
-      const nuevas = await listarDefensas();
+      const nuevas = await listarDefensas('recepciones');
 
       // 🚫 Si hay modal abierto → no actualizar
       if (modal && !forzar) return;
@@ -125,7 +125,8 @@ export default function Defensas() {
           <tr>
             <th>#</th>
             <th>Estudiante</th>
-            <th>Tema</th>
+            <th>Carrera</th>
+            <th>Programa</th>
             <th>Tutor</th>
             <th>Estado</th>
             <th>Acciones</th>
@@ -136,7 +137,7 @@ export default function Defensas() {
           {dataFiltrada.length === 0 ? (
             <tr>
               <td
-                colSpan="6"
+                colSpan="7"
                 style={{
                   textAlign: 'center',
                   padding: '30px',
@@ -152,8 +153,10 @@ export default function Defensas() {
               <tr key={i}>
                 <td>{i + 1}</td>
                 <td>{r.estudiante}</td>
-                <td>{r.tema}</td>
-                <td>{r.docente}</td>
+                <td>{r.carrera || ''}</td>
+
+                <td>{r.programa || ''}</td>
+                <td>{r.tutor}</td>
 
                 <td>
                   <span className={estadoClass(r.estado)}>

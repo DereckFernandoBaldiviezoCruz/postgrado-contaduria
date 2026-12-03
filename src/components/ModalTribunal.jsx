@@ -96,7 +96,7 @@ export default function ModalTribunal({
   if (!abierto) return null;
 
   return (
-    <div className="modal-overlay" onClick={cerrar}>
+    <div className="modal-overlay" onClick={cerrar} onClick={cerrar}>
       <div
         className="modal tribunal-modal"
         onClick={(e) => e.stopPropagation()}
@@ -120,23 +120,27 @@ export default function ModalTribunal({
           </div>
 
           <div>
-            <strong>Tema:</strong>{' '}
-            <span
-              style={{
-                color: '#2e7d32',
-                fontWeight: 500,
-              }}
-            >
-              {recepcion.tema}
-            </span>
-          </div>
+  <strong>Carrera:</strong> <span>{recepcion.carrera}</span>
+</div>
+
+<div>
+  <strong>Programa:</strong> <span>{recepcion.programa}</span>
+</div>
+
+<div>
+  <strong>Tema:</strong>{' '}
+  <span
+    style={{
+      color: '#2e7d32',
+      fontWeight: 500,
+    }}
+  >
+    {recepcion.tema}
+  </span>
+</div>
 
           <div>
-            <strong>Programa:</strong> <span>{recepcion.programa}</span>
-          </div>
-
-          <div>
-            <strong>Tutor:</strong> <span>{recepcion.docente}</span>
+            <strong>Tutor:</strong> <span>{recepcion.tutor}</span>
           </div>
         </div>
 
@@ -158,22 +162,7 @@ export default function ModalTribunal({
             </select>
           </div>
 
-          {/* VOCAL */}
-          <div className="campo">
-            <label>VOCAL DEL TRIBUNAL:</label>
-            <select
-              required
-              value={form.vocal}
-              onChange={(e) => setForm({ ...form, vocal: e.target.value })}
-            >
-              <option value="">Seleccione docente</option>
-              {docentesDisponibles('vocal').map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.nombre_completo}
-                </option>
-              ))}
-            </select>
-          </div>
+          
 
           {/* SECRETARIO */}
           <div className="campo">
@@ -185,6 +174,22 @@ export default function ModalTribunal({
             >
               <option value="">Seleccione docente</option>
               {docentesDisponibles('secretario').map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.nombre_completo}
+                </option>
+              ))}
+            </select>
+          </div>
+          {/* VOCAL */}
+          <div className="campo">
+            <label>VOCAL DEL TRIBUNAL:</label>
+            <select
+              required
+              value={form.vocal}
+              onChange={(e) => setForm({ ...form, vocal: e.target.value })}
+            >
+              <option value="">Seleccione docente</option>
+              {docentesDisponibles('vocal').map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.nombre_completo}
                 </option>

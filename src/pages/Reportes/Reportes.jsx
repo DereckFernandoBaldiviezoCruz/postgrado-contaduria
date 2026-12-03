@@ -315,28 +315,29 @@ export default function Reportes() {
               <div>
                 <b>Avance:</b> {avance}%
               </div>
+              <div className="card-footer">
+                <div className="barra-avance">
+                  <div
+                    className="barra-progreso"
+                    style={{
+                      width: `${avance}%`,
+                    }}
+                  />
 
-              <div className="barra-avance">
-                <div
-                  className="barra-progreso"
+                  <span className="texto-barra">{avance}%</span>
+                </div>
+
+                <button
+                  className="btn-agregar btn-detalle-programa"
                   style={{
-                    width: `${avance}%`,
+                    width: '100%',
+                    marginTop: 15,
                   }}
-                />
-
-                <span className="texto-barra">{avance}%</span>
+                  onClick={() => abrirPrograma(p)}
+                >
+                  Más información
+                </button>
               </div>
-
-              <button
-                className="btn-agregar btn-detalle-programa"
-                style={{
-                  width: '100%',
-                  marginTop: 15,
-                }}
-                onClick={() => abrirPrograma(p)}
-              >
-                Más información
-              </button>
             </div>
           );
         })}

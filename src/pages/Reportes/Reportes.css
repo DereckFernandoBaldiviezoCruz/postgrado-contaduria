@@ -21,6 +21,10 @@
   flex-direction: column;
 }
 
+.card-footer {
+  margin-top: auto;
+}
+
 .btn-detalle-programa {
   margin-top: auto;
 }

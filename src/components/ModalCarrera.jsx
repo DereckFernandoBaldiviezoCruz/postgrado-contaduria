@@ -1,16 +1,15 @@
-import { useState, useEffect } from "react";
-import "./ModalCarrera.css";
-import "./modal.css";
+import { useState, useEffect } from 'react';
+import './ModalCarrera.css';
+import './modal.css';
 
 export default function ModalCarrera({
   abierto,
   cerrar,
   guardar,
-  carreraEditar
+  carreraEditar,
 }) {
-
-  const [nombre, setNombre] = useState("");
-  const [estado, setEstado] = useState("Activo");
+  const [nombre, setNombre] = useState('');
+  const [estado, setEstado] = useState('Activo');
 
   /* Cargar datos si es edición */
   useEffect(() => {
@@ -18,8 +17,8 @@ export default function ModalCarrera({
       setNombre(carreraEditar.nombre);
       setEstado(carreraEditar.estado);
     } else {
-      setNombre("");
-      setEstado("Activo");
+      setNombre('');
+      setEstado('Activo');
     }
   }, [carreraEditar]);
 
@@ -31,19 +30,16 @@ export default function ModalCarrera({
     guardar({
       id: carreraEditar?.id,
       nombre,
-      estado
+      estado,
     });
 
     cerrar();
   };
 
   return (
-    <div className="modal-overlay">
-      <div className="modalCarrera">
-
-        <h3>
-          {carreraEditar ? "Editar Carrera" : "Nueva Carrera"}
-        </h3>
+    <div className="modal-overlay" onClick={cerrar}>
+      <div className="modalCarrera" onClick={(e) => e.stopPropagation()}>
+        <h3>{carreraEditar ? 'Editar Carrera' : 'Nueva Carrera'}</h3>
 
         <input
           placeholder="Nombre de la carrera"
@@ -52,7 +48,7 @@ export default function ModalCarrera({
         />
 
         <select
-        style={{height:"40px", borderRadius:"5px"}}
+          style={{ height: '40px', borderRadius: '5px' }}
           value={estado}
           onChange={(e) => setEstado(e.target.value)}
         >
@@ -61,7 +57,6 @@ export default function ModalCarrera({
         </select>
 
         <div className="modal-actions">
-
           <button className="btn-agregar" onClick={handleSubmit}>
             Guardar
           </button>
@@ -69,7 +64,6 @@ export default function ModalCarrera({
           <button className="btn-eliminar" onClick={cerrar}>
             Cancelar
           </button>
-
         </div>
       </div>
     </div>

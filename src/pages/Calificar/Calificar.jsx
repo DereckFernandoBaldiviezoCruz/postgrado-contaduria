@@ -157,6 +157,7 @@ export default function CalificarMonografias() {
         <table className="tablaDocentes">
           <thead>
             <tr>
+              <th>#</th>
               <th>Nombre</th>
               <th>Título</th>
               {esDiplomado ? (
@@ -190,8 +191,9 @@ export default function CalificarMonografias() {
                 </td>
               </tr>
             ) : (
-              lista.map((d) => (
+              lista.map((d, i) => (
                 <tr key={d.recepcion_id}>
+                  <td>{i + 1}</td>
                   <td>{d.estudiante}</td>
                   <td>{d.tema}</td>
                   {d.tipo === 'Diplomados' ? (
@@ -226,8 +228,14 @@ export default function CalificarMonografias() {
         </table>
       )}
       {modal && (
-        <div className="modal-overlay">
-          <div className="modal">
+        <div
+          className="modal-overlay"
+          onClick={() => {
+            setModal(false);
+            cargar(buscar, true);
+          }}
+        >
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
             <h3>Calificar Monografía</h3>
             <p>
               <b>{actual.tema}</b>

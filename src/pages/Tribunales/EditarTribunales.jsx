@@ -11,7 +11,7 @@ export default function EditarTribunales() {
 
   const cargar = async (forzar = false) => {
     try {
-      const nuevas = await listarDefensas();
+      const nuevas = await listarDefensas('tribunales');
 
       // 🚫 No actualizar si el modal está abierto
       if (modal && !forzar) return;
@@ -27,10 +27,10 @@ export default function EditarTribunales() {
   };
 
   useEffect(() => {
-    cargar(true); // carga inicial
+    cargar(true);
 
     const interval = setInterval(() => {
-      cargar(); // verificación
+      cargar();
     }, 5000);
 
     return () => clearInterval(interval);
@@ -46,21 +46,27 @@ export default function EditarTribunales() {
     .filter(
       (r) =>
         r.estudiante?.toLowerCase().includes(buscar.toLowerCase()) ||
-        r.tema?.toLowerCase().includes(buscar.toLowerCase()),
+        r.carrera?.toLowerCase().includes(buscar.toLowerCase()) ||
+        r.programa?.toLowerCase().includes(buscar.toLowerCase()),
     );
 
   const estadoClass = (estado) => {
     switch (estado) {
       case 'En revision':
         return 'estado revision';
+
       case 'Aceptado':
         return 'estado aceptado';
+
       case 'Recepcionado':
         return 'estado recepcionado';
+
       case 'Programada':
         return 'estado programada';
+
       case 'Finalizado':
         return 'estado finalizado';
+
       default:
         return 'estado pendiente';
     }
@@ -73,7 +79,7 @@ export default function EditarTribunales() {
       <div className="filtros">
         <input
           type="text"
-          placeholder="🔎 Buscar estudiante o tema..."
+          placeholder="🔎 Buscar estudiante, carrera o programa..."
           value={buscar}
           onChange={(e) => setBuscar(e.target.value)}
         />
@@ -84,7 +90,8 @@ export default function EditarTribunales() {
           <tr>
             <th>#</th>
             <th>Estudiante</th>
-            <th>Tema</th>
+            <th>Carrera</th>
+            <th>Programa</th>
             <th>Tutor</th>
             <th>Estado</th>
             <th>Acciones</th>
@@ -95,7 +102,7 @@ export default function EditarTribunales() {
           {dataFiltrada.length === 0 ? (
             <tr>
               <td
-                colSpan="6"
+                colSpan="7"
                 style={{
                   textAlign: 'center',
                   padding: '30px',
@@ -108,10 +115,15 @@ export default function EditarTribunales() {
             </tr>
           ) : (
             dataFiltrada.map((r, i) => (
-              <tr key={i}>
+              <tr key={r.recepcion_id}>
                 <td>{i + 1}</td>
+
                 <td>{r.estudiante}</td>
-                <td>{r.tema}</td>
+
+                <td>{r.carrera || 'Sin carrera'}</td>
+
+                <td>{r.programa || 'Sin programa'}</td>
+
                 <td>{r.tutor}</td>
 
                 <td>
@@ -139,7 +151,7 @@ export default function EditarTribunales() {
         abierto={modal}
         cerrar={() => {
           setModal(false);
-          cargar(true); // 🔥 recarga segura al cerrar
+          cargar(true);
         }}
         recepcion={seleccion}
         recargar={() => cargar(true)}

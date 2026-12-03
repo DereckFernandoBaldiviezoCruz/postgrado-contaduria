@@ -404,4 +404,12 @@ ipcMain.handle('pagos:eliminar', (_, id) => {
   return pagos.eliminar(id, usuario);
 });
 
+ipcMain.handle('recepciones:importarExcel', async (_, filePath) => {
+  return await recepciones.importarExcel(filePath);
+});
+
+ipcMain.handle('recepciones:exportarExcel', async (_, programaId) => {
+  return await recepciones.exportarExcel(programaId);
+});
+
 module.exports = registerIpc;

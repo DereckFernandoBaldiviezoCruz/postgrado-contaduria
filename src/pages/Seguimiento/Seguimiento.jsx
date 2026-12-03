@@ -114,6 +114,7 @@ export default function Seguimiento() {
       <table className="tablaDocentes">
         <thead>
           <tr>
+            <th>#</th>
             <th>Título</th>
             <th>Estudiante</th>
             <th>Tutor</th>
@@ -126,7 +127,7 @@ export default function Seguimiento() {
           {data.length === 0 ? (
             <tr>
               <td
-                colSpan="5"
+                colSpan="6"
                 style={{
                   textAlign: 'center',
                   padding: '30px',
@@ -138,8 +139,9 @@ export default function Seguimiento() {
               </td>
             </tr>
           ) : (
-            data.map((r) => (
+            data.map((r, i) => (
               <tr key={r.recepcion_id}>
+                <td>{i + 1}</td>
                 <td>{r.titulo}</td>
                 <td>{r.estudiante}</td>
                 <td>{r.tutor}</td>

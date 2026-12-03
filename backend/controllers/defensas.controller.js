@@ -2,42 +2,81 @@ const db = require('../db/db');
 const registrarAuditoria = require('./auditoria');
 const manejarErrorDB = require('./dbError');
 
-async function listarDefensas() {
+async function listarDefensas(orden = 'recepciones') {
   try {
     const area = global.areaActual;
 
     const [rows] = await db.query(
       `
       SELECT
-        r.id recepcion_id,
-        r.docente_id,
-        e.nombre_completo estudiante,
-        p.nombre programa,
+        r.id AS recepcion_id,
+
+        d.id AS docente_id,
+        d.nombre_completo AS tutor,
+
+        e.nombre_completo AS estudiante,
+
+        c.nombre AS carrera,
+        p.nombre AS programa,
+
         r.tema,
-        d.nombre_completo docente,
         r.estado,
-        COUNT(tr.id) tribunales_asignados
+
+        COUNT(tr.id) AS tribunales_asignados
+
       FROM recepciones r
-      JOIN estudiantes e ON e.id=r.estudiante_id
-      LEFT JOIN programas p ON p.id=r.programa_id
-      LEFT JOIN docentes d ON d.id=r.docente_id
-      LEFT JOIN tribunales tr ON tr.recepcion_id=r.id
-      WHERE r.estado NOT IN ('Finalizado','Rechazado')
-      AND r.area = ?
+
+      JOIN estudiantes e
+        ON e.id = r.estudiante_id
+
+      LEFT JOIN carreras c
+        ON c.id = e.carrera_id
+
+      LEFT JOIN programas p
+        ON p.id = r.programa_id
+
+      LEFT JOIN docentes d
+        ON d.id = r.docente_id
+
+      LEFT JOIN tribunales tr
+        ON tr.recepcion_id = r.id
+
+      WHERE r.estado NOT IN ('Finalizado', 'Rechazado')
+        AND r.area = ?
+
       GROUP BY r.id
-      ORDER BY e.nombre_completo
+
+      ${
+        orden === 'tribunales'
+          ? 'ORDER BY MAX(tr.id) DESC'
+          : 'ORDER BY r.id DESC'
+      }
       `,
       [area],
     );
 
     return rows;
   } catch (error) {
-    manejarErrorDB(error);
+    throw new Error(manejarErrorDB(error));
   }
 }
 
-async function cargaDocentes(docenteExcluir = null) {
+async function cargaDocentes(docenteExcluir = null, recepcion_id = null) {
   try {
+    let tutorId = null;
+
+    if (recepcion_id) {
+      const [[recepcion]] = await db.query(
+        `
+    SELECT docente_id
+    FROM recepciones
+    WHERE id = ?
+    `,
+        [recepcion_id],
+      );
+
+      tutorId = recepcion?.docente_id || null;
+    }
     let sql = `
       SELECT
         d.id,
@@ -77,6 +116,11 @@ async function cargaDocentes(docenteExcluir = null) {
     if (docenteExcluir) {
       sql += ` AND d.id <> ?`;
       params.push(docenteExcluir);
+    }
+
+    if (tutorId) {
+      sql += ` AND d.id <> ?`;
+      params.push(tutorId);
     }
 
     sql += `

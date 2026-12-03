@@ -136,8 +136,12 @@ export default function ModalEstudiante({
   };
 
   return (
-    <div className="modal-overlay">
-      <div style={{ width: '400px' }} className="modal">
+    <div className="modal-overlay" onClick={cerrar}>
+      <div
+        style={{ width: '400px' }}
+        className="modal"
+        onClick={(e) => e.stopPropagation()}
+      >
         <h3>{estudianteEditar ? 'Editar Estudiante' : 'Nuevo Estudiante'}</h3>
 
         <input

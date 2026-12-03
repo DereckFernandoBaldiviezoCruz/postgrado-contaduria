@@ -143,6 +143,7 @@ export default function AsignacionDefensas() {
         <table className="tablaDocentes">
           <thead>
             <tr>
+              <th>#</th>
               <th>Estudiante</th>
               <th>Programa</th>
               <th>Tema</th>
@@ -158,7 +159,7 @@ export default function AsignacionDefensas() {
             {defensas.length === 0 ? (
               <tr>
                 <td
-                  colSpan="8"
+                  colSpan="9"
                   style={{
                     textAlign: 'center',
                     padding: '30px',
@@ -172,6 +173,7 @@ export default function AsignacionDefensas() {
             ) : (
               defensas.map((d, i) => (
                 <tr key={i}>
+                  <td>{i + 1}</td>
                   <td>{d.estudiante}</td>
                   <td>{d.programa}</td>
                   <td>{d.tema}</td>
@@ -215,8 +217,14 @@ export default function AsignacionDefensas() {
       {/* MODAL */}
 
       {modal && (
-        <div className="modal-overlay">
-          <div className="modal">
+        <div
+          className="modal-overlay"
+          onClick={() => {
+            setModal(false);
+            cargar(buscar, true);
+          }}
+        >
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
             <h3>Asignar Fecha de Defensa</h3>
 
             <p>

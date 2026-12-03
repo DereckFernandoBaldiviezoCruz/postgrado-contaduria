@@ -92,7 +92,7 @@ app.whenReady().then(async () => {
   autoUpdater.checkForUpdates();
 
   /* 🔥 SOLUCIÓN: FAILSAFE PARA SPLASH */
-  /*setTimeout(() => {
+  setTimeout(() => {
     if (splash && !mainWindow) {
       console.log('⚠️ Forzando apertura de app');
 
@@ -101,7 +101,7 @@ app.whenReady().then(async () => {
       splash = null;
     }
   }, 10000);
-*/
+
   /* =========================
      BUSCAR CADA 1 MIN
   ========================= */
